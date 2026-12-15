@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, CalendarDays, CheckCircle2, ClipboardCheck, Clock3, FileText, FolderOpen, Gauge, KeyRound, Receipt, Briefcase, XCircle, Sparkles, PenLine } from "lucide-react";
 import { api } from "../lib/api";
-import { navigate, useSession } from "../lib/session";
+import { navigate, staticPreview, useSession } from "../lib/session";
 import { ago, fmtDate, sentence } from "../lib/format";
 import { Avatar, Button, Card, Empty, Spinner, Stat, StatusBadge } from "../components/ui";
 import { queuePrompt } from "./Assistant";
@@ -17,6 +17,17 @@ interface DashboardData {
 
 const FORM_ICONS: Record<string, typeof FileText> = { calendar: CalendarDays, key: KeyRound, briefcase: Briefcase, receipt: Receipt };
 const LEAVE_LABEL: Record<string, string> = { annual: "Annual", sick: "Sick", emergency: "Emergency", parental: "Parental", unpaid: "Unpaid", other: "Other" };
+const PREVIEW_DATA: DashboardData = {
+  stats: { total: 3, drafts: 1, pending: 1, approved: 1, rejected: 0, submitted: 0 },
+  drafts: [{ id: "demo-draft", reference: "REQ-2026-0142", formName: "Annual leave request", updatedAt: new Date().toISOString(), status: "draft" }],
+  recent: [
+    { event: "approved", detail: "Approved by Daniel Lee", at: new Date().toISOString(), reference: "REQ-2026-0138", form_name: "IT access request", actor: "Daniel Lee" },
+    { event: "submitted", detail: "Awaiting manager review", at: new Date().toISOString(), reference: "REQ-2026-0140", form_name: "Business request", actor: null },
+  ],
+  frequentForms: [{ form_id: "leave", form_name: "Leave request", n: 2 }],
+  pendingForMe: 0,
+  balances: [],
+};
 
 function greeting() {
   const h = new Date().getHours();
@@ -25,17 +36,20 @@ function greeting() {
 
 export function Dashboard() {
   const { me, toast } = useSession();
-  const [data, setData] = useState<DashboardData | null>(null);
+  const [data, setData] = useState<DashboardData | null>(staticPreview ? PREVIEW_DATA : null);
 
   useEffect(() => {
+    if (staticPreview) return;
     api<DashboardData>("/dashboard").then(setData).catch((e) => toast(e.message, "error"));
   }, [toast]);
 
   const ask = (prompt: string) => {
+    if (staticPreview) return;
     queuePrompt(prompt);
     navigate("assistant");
   };
   const resume = async (id: string) => {
+    if (staticPreview) return;
     try {
       const r = await api<{ conversationId: string }>(`/applications/${id}/resume`, { body: {} });
       navigate(`assistant/${r.conversationId}`);
@@ -50,10 +64,16 @@ export function Dashboard() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{greeting()}, {me.name.split(" ")[0]}</h1>
-          <p className="mt-1 text-sm text-slate-500">Start a request in plain language, or pick up where you left off.</p>
+          <p className="mt-1 text-sm text-slate-500">{staticPreview ? "Explore the interface with sample data." : "Start a request in plain language, or pick up where you left off."}</p>
         </div>
-        <Button variant="primary" icon={<Sparkles className="size-4" />} onClick={() => navigate("assistant")}>Ask the assistant</Button>
+        <Button variant="primary" icon={<Sparkles className="size-4" />} onClick={() => navigate("assistant")} disabled={staticPreview}>{staticPreview ? "Assistant unavailable" : "Ask the assistant"}</Button>
       </div>
+
+      {staticPreview && (
+        <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          This is a static preview with sample data. Connect the backend to enable the assistant, forms, and live application data.
+        </div>
+      )}
 
       {data && data.pendingForMe > 0 && (
         <a href="#/approvals" className="flex items-center justify-between rounded-xl border border-violet-200 bg-violet-50 px-5 py-3 text-sm text-violet-900 hover:bg-violet-100">
@@ -80,7 +100,7 @@ export function Dashboard() {
                 { label: "Check leave balance", text: "See what you have left this year", icon: Gauge, prompt: "Can you check my remaining leave balance?" },
                 { label: "Continue draft", text: "Pick up an unfinished application", icon: FolderOpen, prompt: "I started an application earlier. Can I continue it?" },
               ].map((q) => (
-                <button key={q.label} onClick={() => ask(q.prompt)} className="group flex items-start gap-3 rounded-lg border border-slate-200 p-3.5 text-left transition hover:border-brand-200 hover:bg-brand-50/40">
+                <button key={q.label} onClick={() => ask(q.prompt)} disabled={staticPreview} className="group flex items-start gap-3 rounded-lg border border-slate-200 p-3.5 text-left transition hover:border-brand-200 hover:bg-brand-50/40 disabled:cursor-not-allowed disabled:opacity-70">
                   <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-600 group-hover:bg-white"><q.icon className="size-4.5" /></span>
                   <span>
                     <span className="block text-sm font-medium text-slate-900">{q.label}</span>
@@ -104,7 +124,7 @@ export function Dashboard() {
                     </div>
                     <div className="flex items-center gap-3">
                       <StatusBadge status={d.status} />
-                      <Button size="sm" onClick={() => resume(d.id)}>Continue</Button>
+                      <Button size="sm" onClick={() => resume(d.id)} disabled={staticPreview}>Continue</Button>
                     </div>
                   </li>
                 ))}
@@ -182,7 +202,7 @@ export function Dashboard() {
                 const used = data?.frequentForms.find((x) => x.form_id === f.id)?.n ?? 0;
                 return (
                   <li key={f.id}>
-                    <button disabled={!f.allowed} onClick={() => ask(`I want to start a ${f.name}.`)} className="flex w-full items-center gap-3 px-5 py-3 text-left hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60">
+                    <button disabled={!f.allowed || staticPreview} onClick={() => ask(`I want to start a ${f.name}.`)} className="flex w-full items-center gap-3 px-5 py-3 text-left hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60">
                       <Icon className="size-4 text-slate-400" />
                       <span className="flex-1 text-sm text-slate-800">{f.name}</span>
                       {!f.allowed ? <span className="text-[11px] text-slate-400">No access</span> : used > 0 ? <span className="text-[11px] text-slate-400">used {used}×</span> : null}

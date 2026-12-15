@@ -28,10 +28,47 @@ export interface SystemInfo {
   dev: { showTrace: boolean; showTokens: boolean; showTiming: boolean; detailedLogging: boolean };
 }
 
+export const staticPreview = import.meta.env.VITE_STATIC_PREVIEW === "true";
+
+const previewEmployee: Me = {
+  id: "E1001",
+  name: "Aisha Rahman",
+  department: "People",
+  jobTitle: "People Operations Specialist",
+  role: "employee",
+  avatarColor: "#4f46e5",
+  managerName: "Daniel Lee",
+  employmentStatus: "active",
+  email: "aisha.rahman@example.com",
+  managerId: "M2001",
+  permissions: [],
+  approverRoles: [],
+  requiresAdditionalApproval: false,
+  balances: [
+    { leaveType: "annual", entitled: 20, used: 8, pending: 2, available: 10 },
+    { leaveType: "sick", entitled: 10, used: 1, pending: 0, available: 9 },
+  ],
+  forms: [
+    { id: "leave", name: "Leave request", category: "HR", description: "Request time off", icon: "calendar", allowed: true },
+    { id: "it-access", name: "IT access", category: "IT", description: "Request system access", icon: "key", allowed: true },
+    { id: "business", name: "Business request", category: "Business", description: "Submit a business request", icon: "briefcase", allowed: true },
+    { id: "expense", name: "Expense claim", category: "Finance", description: "Claim a business expense", icon: "receipt", allowed: true },
+  ],
+  isApprover: false,
+  isAdmin: false,
+};
+
+const previewSystem: SystemInfo = {
+  model: { mode: "demo", label: "Static preview" },
+  today: new Date().toISOString().slice(0, 10),
+  dev: { showTrace: false, showTokens: false, showTiming: false, detailedLogging: false },
+};
+
 interface Session {
   employees: EmployeeLite[];
   me: Me | null;
   system: SystemInfo | null;
+  staticPreview: boolean;
   switchEmployee(id: string): void;
   refresh(): Promise<void>;
   toast(message: string, tone?: "error" | "success" | "info"): void;
@@ -43,13 +80,14 @@ interface Session {
 const Ctx = createContext<Session | null>(null);
 
 export function SessionProvider({ children }: { children: ReactNode }) {
-  const [employees, setEmployees] = useState<EmployeeLite[]>([]);
-  const [me, setMe] = useState<Me | null>(null);
-  const [system, setSystem] = useState<SystemInfo | null>(null);
+  const [employees, setEmployees] = useState<EmployeeLite[]>(staticPreview ? [previewEmployee] : []);
+  const [me, setMe] = useState<Me | null>(staticPreview ? previewEmployee : null);
+  const [system, setSystem] = useState<SystemInfo | null>(staticPreview ? previewSystem : null);
   const [toastState, setToast] = useState<Session["toastState"]>(null);
   const [version, setVersion] = useState(0);
 
   const refresh = useCallback(async () => {
+    if (staticPreview) return;
     const [list, sys] = await Promise.all([api<EmployeeLite[]>("/employees"), api<SystemInfo>("/system")]);
     setEmployees(list);
     setSystem(sys);
@@ -63,6 +101,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const switchEmployee = useCallback(
     async (id: string) => {
+      if (staticPreview) return;
       setEmployeeId(id);
       const next = await api<Me>("/me");
       window.location.hash = "#/dashboard";
@@ -75,11 +114,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const toast = useCallback((message: string, tone: "error" | "success" | "info" = "info") => setToast({ message, tone }), []);
   const clearToast = useCallback(() => setToast(null), []);
   const refreshAll = useCallback(async () => {
+    if (staticPreview) return;
     await refresh();
     setVersion((v) => v + 1);
   }, [refresh]);
   const value = useMemo(
-    () => ({ employees, me, system, switchEmployee, refresh: refreshAll, toast, toastState, clearToast, version }),
+    () => ({ employees, me, system, staticPreview, switchEmployee, refresh: refreshAll, toast, toastState, clearToast, version }),
     [employees, me, system, switchEmployee, refreshAll, toast, toastState, clearToast, version],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

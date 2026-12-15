@@ -1,6 +1,6 @@
 import { type ReactNode } from "react";
 import { Activity, BotMessageSquare, ClipboardCheck, FileStack, FolderKanban, LayoutDashboard, ScrollText, Settings as SettingsIcon, ShieldAlert, FlaskConical } from "lucide-react";
-import { SessionProvider, useHashRoute, useSession } from "./lib/session";
+import { SessionProvider, staticPreview, useHashRoute, useSession } from "./lib/session";
 import { Avatar, cx, Toast } from "./components/ui";
 import { Dashboard } from "./pages/Dashboard";
 import { Assistant } from "./pages/Assistant";
@@ -37,7 +37,7 @@ function Shell({ children, route }: { children: ReactNode; route: string }) {
           </div>
         </div>
         <nav className="flex-1 space-y-0.5 px-3" aria-label="Main">
-          {NAV.filter((n) => (!n.admin || me?.isAdmin) && (!n.approver || me?.isApprover)).map((n) => {
+          {NAV.filter((n) => (!n.admin || me?.isAdmin) && (!n.approver || me?.isApprover) && (!staticPreview || n.id === "dashboard")).map((n) => {
             const Icon = n.icon;
             const active = route === n.id;
             return (
@@ -69,7 +69,7 @@ function Shell({ children, route }: { children: ReactNode; route: string }) {
                 {system.model.mode === "demo" ? "Demo model" : system.model.label}
               </span>
             )}
-            <span className="hidden text-xs text-slate-400 lg:inline">Pi Agent Core runtime</span>
+            <span className="hidden text-xs text-slate-400 lg:inline">{staticPreview ? "Static preview · actions disabled" : "Pi Agent Core runtime"}</span>
           </div>
           <div className="flex items-center gap-3">
             {me && (
@@ -103,6 +103,7 @@ function Routes() {
     return <div className="grid h-full place-items-center text-sm text-slate-500">Loading workspace…</div>;
   }
   const page = (() => {
+    if (staticPreview) return <Dashboard key={`d-${version}`} />;
     switch (route) {
       case "assistant": return <Assistant key={`a-${version}`} conversationId={params[0]} />;
       case "applications": return <Applications key={`ap-${version}`} />;
