@@ -1,0 +1,16 @@
+{
+  "weekendDays": [0, 6],
+  "excludeWeekends": true,
+  "excludePublicHolidays": true,
+  "maxConsecutiveDays": 60,
+  "emergencyContactRequiredOverDays": 5,
+  "approvalThresholdDays": 3,
+  "types": {
+    "annual":    { "label": "Annual Leave", "requiresBalance": true, "allowPastDays": 0, "alwaysRequiresApproval": false, "attachmentRequiredOverDays": null },
+    "sick":      { "label": "Sick Leave", "requiresBalance": true, "allowPastDays": 7, "alwaysRequiresApproval": false, "attachmentRequiredOverDays": 2, "exemptFromThreshold": true },
+    "emergency": { "label": "Emergency Leave", "requiresBalance": true, "allowPastDays": 3, "alwaysRequiresApproval": true, "attachmentRequiredOverDays": null, "requiresEmergencyContact": true },
+    "unpaid":    { "label": "Unpaid Leave", "requiresBalance": false, "allowPastDays": 0, "alwaysRequiresApproval": true, "attachmentRequiredOverDays": null },
+    "parental":  { "label": "Maternity/Paternity Leave", "requiresBalance": true, "allowPastDays": 0, "alwaysRequiresApproval": true, "attachmentRequiredOverDays": 0 },
+    "other":     { "label": "Other Leave", "requiresBalance": false, "allowPastDays": 0, "alwaysRequiresApproval": true, "attachmentRequiredOverDays": null }
+  }
+}

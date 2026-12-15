@@ -1,0 +1,61 @@
+{
+  "weekend_days": [5, 6],
+  "exclude_public_holidays": true,
+  "allow_past_dates": false,
+  "max_past_days": 0,
+  "max_future_days": 365,
+  "manager_approval_threshold_days": 3,
+  "emergency_contact_required_over_days": 5,
+  "leave_types": {
+    "annual": {
+      "label": "Annual Leave",
+      "requires_balance": true,
+      "balance_key": "annual",
+      "requires_document": false,
+      "always_requires_approval": false,
+      "allow_past_days": 0,
+      "min_notice_days": 0
+    },
+    "sick": {
+      "label": "Sick Leave",
+      "requires_balance": true,
+      "balance_key": "sick",
+      "requires_document": false,
+      "requires_document_over_days": 2,
+      "always_requires_approval": false,
+      "allow_past_days": 14
+    },
+    "emergency": {
+      "label": "Emergency Leave",
+      "requires_balance": true,
+      "balance_key": "emergency",
+      "requires_document": false,
+      "always_requires_approval": false,
+      "requires_emergency_contact": true,
+      "allow_past_days": 3
+    },
+    "unpaid": {
+      "label": "Unpaid Leave",
+      "requires_balance": false,
+      "requires_document": false,
+      "always_requires_approval": true,
+      "allow_past_days": 0
+    },
+    "parental": {
+      "label": "Maternity/Paternity Leave",
+      "requires_balance": true,
+      "balance_key": "parental",
+      "requires_document": true,
+      "always_requires_approval": true,
+      "requires_emergency_contact": true,
+      "allow_past_days": 0
+    },
+    "other": {
+      "label": "Other Leave",
+      "requires_balance": false,
+      "requires_document": false,
+      "always_requires_approval": true,
+      "allow_past_days": 0
+    }
+  }
+}

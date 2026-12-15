@@ -1,0 +1,40 @@
+{
+  "id": "leave_application",
+  "name": "HR Leave Application",
+  "description": "Apply for annual, sick, emergency, unpaid, parental or other leave.",
+  "category": "HR",
+  "version": 1,
+  "icon": "calendar",
+  "permission": "forms.leave",
+  "workflowType": "leave",
+  "rules": ["leave_policy"],
+  "submission": { "destination": "hr.leave-management", "referencePrefix": "LV" },
+  "intent": {
+    "keywords": ["leave", "time off", "day off", "days off", "vacation", "pto", "sick", "holiday", "maternity", "paternity"],
+    "examples": ["I want to apply for annual leave next Monday and Tuesday", "I need sick leave tomorrow"]
+  },
+  "fields": [
+    { "key": "employee_id", "label": "Employee ID", "type": "text", "required": true, "profileSource": "id", "readOnly": true, "prompt": "" },
+    { "key": "employee_name", "label": "Employee name", "type": "text", "required": true, "profileSource": "name", "readOnly": true, "prompt": "" },
+    {
+      "key": "leave_type", "label": "Leave type", "type": "dropdown", "required": true,
+      "prompt": "What type of leave would you like to apply for? Annual, sick, emergency, unpaid, maternity/paternity or other.",
+      "options": [
+        { "value": "annual", "label": "Annual Leave", "aliases": ["annual", "vacation", "holiday leave", "pto", "paid time off"] },
+        { "value": "sick", "label": "Sick Leave", "aliases": ["sick", "medical", "unwell", "ill"] },
+        { "value": "emergency", "label": "Emergency Leave", "aliases": ["emergency", "urgent"] },
+        { "value": "unpaid", "label": "Unpaid Leave", "aliases": ["unpaid", "no pay"] },
+        { "value": "parental", "label": "Maternity/Paternity Leave", "aliases": ["maternity", "paternity", "parental", "baby"] },
+        { "value": "other", "label": "Other Leave", "aliases": ["other leave", "other"] }
+      ]
+    },
+    { "key": "start_date", "label": "Start date", "type": "date", "required": true, "prompt": "What dates would you like to take? You can say something like \"15 to 17 December\"." },
+    { "key": "end_date", "label": "End date", "type": "date", "required": true, "prompt": "What is the last day of your leave?", "validation": { "afterField": "start_date" } },
+    { "key": "number_of_days", "label": "Number of leave days", "type": "number", "computed": true, "readOnly": true, "prompt": "" },
+    { "key": "reason", "label": "Reason", "type": "longtext", "required": true, "prompt": "Could you give a short reason for your leave?", "validation": { "minLength": 3, "maxLength": 500 } },
+    { "key": "contact_during_leave", "label": "Contact during leave", "type": "text", "required": true, "sensitive": true, "prompt": "How can the team reach you during your leave? A phone number or email is fine, or say \"not reachable\"." },
+    { "key": "emergency_contact", "label": "Emergency contact", "type": "text", "sensitive": true, "prompt": "Please give an emergency contact (name and phone number)." },
+    { "key": "supporting_attachment", "label": "Supporting document", "type": "file", "prompt": "Please attach a supporting document (for example a medical certificate) using the paperclip button." }
+  ],
+  "approvalRules": []
+}

@@ -1,0 +1,51 @@
+{
+  "id": "it_access_request",
+  "name": "IT Access Request",
+  "description": "Request access to a company system or application.",
+  "category": "IT",
+  "workflow": "business_form",
+  "permission": "forms.it_access",
+  "keywords": ["system access", "access to", "access request", "request access", "it access", "permission to", "account for", "login for", "vpn", "github", "jira", "salesforce", "sap", "admin rights"],
+  "submission": {"destination": "IT Service Desk (ServiceNow queue: ACCESS)", "tool": "submit_business_form", "reference_prefix": "IT"},
+  "sensitive_systems": ["SAP S/4HANA", "Workday HR", "Finance Data Warehouse", "AWS Production Console"],
+  "approval": {
+    "approver": "manager",
+    "default_required": false,
+    "rules": [
+      {"when": {"field": "access_level", "equals": "Administrator"}, "reason": "Administrative access requires manager approval"},
+      {"when": {"field": "system", "in": ["SAP S/4HANA", "Workday HR", "Finance Data Warehouse", "AWS Production Console"]}, "reason": "Access to a sensitive system requires manager approval"}
+    ]
+  },
+  "fields": [
+    {"id": "employee_id", "label": "Employee ID", "type": "text", "required": true, "readonly": true, "source": "profile.id"},
+    {"id": "employee_name", "label": "Employee name", "type": "text", "required": true, "readonly": true, "source": "profile.name"},
+    {"id": "department", "label": "Department", "type": "text", "required": true, "readonly": true, "source": "profile.department"},
+    {"id": "system", "label": "System or application", "type": "dropdown", "required": true,
+     "question": "Which system or application do you need access to?",
+     "options": ["SAP S/4HANA", "Salesforce CRM", "Jira", "Confluence", "GitHub Enterprise", "Workday HR", "Finance Data Warehouse", "AWS Production Console", "VPN"],
+     "aliases": ["application", "app", "system"]},
+    {"id": "access_level", "label": "Access level", "type": "radio", "required": true,
+     "question": "What access level do you need: Read-only, Standard User or Administrator?",
+     "options": ["Read-only", "Standard User", "Administrator"],
+     "option_aliases": {"Read-only": ["read only", "readonly", "view only", "viewer"], "Standard User": ["standard", "normal", "user access", "regular"], "Administrator": ["admin", "administrative", "administrator", "full access"]}},
+    {"id": "business_justification", "label": "Business justification", "type": "long_text", "required": true,
+     "question": "What is the business justification for this access?",
+     "validation": {"min_length": 15}},
+    {"id": "admin_justification", "label": "Additional justification for administrative access", "type": "long_text", "required": false,
+     "required_if": {"field": "access_level", "equals": "Administrator"},
+     "question": "Administrative access needs extra justification. Which admin tasks will you perform, and why can't a standard account do them?",
+     "validation": {"min_length": 30}},
+    {"id": "required_date", "label": "Required date", "type": "date", "required": true,
+     "question": "From what date do you need the access?",
+     "validation": {"not_past": true}},
+    {"id": "access_duration", "label": "Duration of access", "type": "radio", "required": true,
+     "question": "Do you need this access permanently or temporarily?",
+     "options": ["Permanent", "Temporary"],
+     "option_aliases": {"Permanent": ["permanent", "permanently", "ongoing", "indefinite"], "Temporary": ["temporary", "temporarily", "temp", "short term", "short-term"]}},
+    {"id": "expiry_date", "label": "Access expiry date", "type": "date", "required": false,
+     "required_if": {"field": "access_duration", "equals": "Temporary"},
+     "question": "Temporary access needs an expiry date. When should the access end?",
+     "validation": {"after_field": "required_date"}},
+    {"id": "manager_approval_required", "label": "Manager approval required", "type": "checkbox", "required": false, "readonly": true, "computed": "approval_required"}
+  ]
+}

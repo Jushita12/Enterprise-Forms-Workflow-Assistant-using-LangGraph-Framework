@@ -1,0 +1,72 @@
+{
+  "id": "it_access_request",
+  "name": "IT Access Request",
+  "description": "Request access to a company system or application.",
+  "category": "IT",
+  "version": 1,
+  "icon": "key",
+  "permission": "forms.it_access",
+  "workflowType": "business",
+  "rules": [],
+  "submission": { "destination": "it.identity-access-management", "referencePrefix": "ITA" },
+  "intent": {
+    "keywords": ["access", "system access", "account", "permission to", "login to", "it access"],
+    "examples": ["I want to request access to a company system", "I need admin access to AWS"]
+  },
+  "fields": [
+    { "key": "employee_id", "label": "Employee ID", "type": "text", "required": true, "profileSource": "id", "readOnly": true, "prompt": "" },
+    { "key": "employee_name", "label": "Employee name", "type": "text", "required": true, "profileSource": "name", "readOnly": true, "prompt": "" },
+    { "key": "department", "label": "Department", "type": "text", "required": true, "profileSource": "department", "prompt": "Which department are you in?" },
+    {
+      "key": "system", "label": "System or application", "type": "dropdown", "required": true,
+      "prompt": "Which system or application do you need access to? For example Jira, Confluence, GitHub Enterprise, Salesforce, Workday, AWS Console, SAP Finance or the Payroll System.",
+      "options": [
+        { "value": "jira", "label": "Jira", "aliases": ["jira"] },
+        { "value": "confluence", "label": "Confluence", "aliases": ["confluence", "wiki"] },
+        { "value": "github", "label": "GitHub Enterprise", "aliases": ["github", "git hub"] },
+        { "value": "salesforce", "label": "Salesforce", "aliases": ["salesforce", "crm", "sfdc"] },
+        { "value": "workday", "label": "Workday", "aliases": ["workday"] },
+        { "value": "aws_console", "label": "AWS Console", "flags": ["sensitive"], "aliases": ["aws", "amazon web services", "aws console"] },
+        { "value": "sap_finance", "label": "SAP Finance", "flags": ["sensitive"], "aliases": ["sap", "sap finance"] },
+        { "value": "payroll", "label": "Payroll System", "flags": ["sensitive"], "aliases": ["payroll"] }
+      ]
+    },
+    {
+      "key": "access_level", "label": "Access level", "type": "dropdown", "required": true,
+      "prompt": "What access level do you need: read-only, standard or administrator?",
+      "options": [
+        { "value": "read_only", "label": "Read-only", "aliases": ["read only", "read-only", "readonly", "view only", "viewer"] },
+        { "value": "standard", "label": "Standard", "aliases": ["standard", "normal", "regular", "user", "editor"] },
+        { "value": "administrator", "label": "Administrator", "aliases": ["administrator", "admin", "full access", "root"] }
+      ]
+    },
+    { "key": "business_justification", "label": "Business justification", "type": "longtext", "required": true, "prompt": "What is the business justification for this access?", "validation": { "minLength": 10, "maxLength": 1000 } },
+    {
+      "key": "admin_justification", "label": "Administrator justification", "type": "longtext",
+      "showWhen": { "field": "access_level", "op": "eq", "value": "administrator" },
+      "requiredWhen": { "field": "access_level", "op": "eq", "value": "administrator" },
+      "prompt": "Administrator access needs extra justification. Which admin tasks do you need to perform, and why can't standard access cover them?",
+      "validation": { "minLength": 20, "maxLength": 1000 }
+    },
+    { "key": "required_date", "label": "Required by", "type": "date", "required": true, "prompt": "From what date do you need the access?", "validation": { "notInPast": true } },
+    {
+      "key": "access_duration", "label": "Duration of access", "type": "dropdown", "required": true,
+      "prompt": "Do you need this access permanently or temporarily?",
+      "options": [
+        { "value": "permanent", "label": "Permanent", "aliases": ["permanent", "ongoing", "indefinite", "permanently"] },
+        { "value": "temporary", "label": "Temporary", "aliases": ["temporary", "temp", "temporarily", "short term", "until"] }
+      ]
+    },
+    {
+      "key": "expiry_date", "label": "Access expiry date", "type": "date",
+      "showWhen": { "field": "access_duration", "op": "eq", "value": "temporary" },
+      "requiredWhen": { "field": "access_duration", "op": "eq", "value": "temporary" },
+      "prompt": "Temporary access needs an expiry date. When should the access end?",
+      "validation": { "afterField": "required_date" }
+    }
+  ],
+  "approvalRules": [
+    { "id": "admin_access", "when": { "field": "access_level", "op": "eq", "value": "administrator" }, "reason": "Administrator access requires manager approval", "approver": "manager" },
+    { "id": "sensitive_system", "when": { "field": "system", "op": "optionFlag", "value": "sensitive" }, "reason": "Sensitive system requires IT Security approval", "approver": "it_security" }
+  ]
+}

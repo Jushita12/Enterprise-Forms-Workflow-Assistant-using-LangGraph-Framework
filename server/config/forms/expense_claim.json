@@ -1,0 +1,54 @@
+{
+  "id": "expense_claim",
+  "name": "Business Expense Claim",
+  "description": "Claim reimbursement for business expenses such as travel, meals or supplies.",
+  "category": "Finance",
+  "version": 1,
+  "icon": "receipt",
+  "permission": "forms.expense",
+  "workflowType": "business",
+  "rules": [],
+  "submission": { "destination": "finance.accounts-payable", "referencePrefix": "EXP" },
+  "intent": {
+    "keywords": ["expense", "expense claim", "reimbursement", "reimburse", "claim"],
+    "examples": ["I need to submit a business expense claim", "Can I claim my taxi fare?"]
+  },
+  "fields": [
+    { "key": "employee_id", "label": "Employee ID", "type": "text", "required": true, "profileSource": "id", "readOnly": true, "prompt": "" },
+    { "key": "expense_date", "label": "Expense date", "type": "date", "required": true, "prompt": "On what date did you incur the expense?" },
+    {
+      "key": "expense_category", "label": "Expense category", "type": "dropdown", "required": true,
+      "prompt": "What kind of expense is it: travel, meals, accommodation, supplies, training or other?",
+      "options": [
+        { "value": "travel", "label": "Travel", "aliases": ["travel", "taxi", "uber", "flight", "train", "mileage", "parking"] },
+        { "value": "meals", "label": "Meals", "aliases": ["meal", "meals", "lunch", "dinner", "food"] },
+        { "value": "accommodation", "label": "Accommodation", "aliases": ["hotel", "accommodation", "lodging"] },
+        { "value": "supplies", "label": "Supplies", "aliases": ["supplies", "stationery", "equipment"] },
+        { "value": "training", "label": "Training", "aliases": ["training", "course", "conference"] },
+        { "value": "other", "label": "Other", "aliases": ["other"] }
+      ]
+    },
+    { "key": "amount", "label": "Amount", "type": "number", "required": true, "prompt": "What was the amount?", "validation": { "min": 0.01, "max": 50000 } },
+    {
+      "key": "currency", "label": "Currency", "type": "dropdown", "required": true,
+      "prompt": "Which currency was it in (USD, EUR, GBP, MYR or SGD)?",
+      "options": [
+        { "value": "USD", "label": "USD", "aliases": ["usd", "dollar", "dollars", "$"] },
+        { "value": "EUR", "label": "EUR", "aliases": ["eur", "euro", "euros", "€"] },
+        { "value": "GBP", "label": "GBP", "aliases": ["gbp", "pound", "pounds", "£"] },
+        { "value": "MYR", "label": "MYR", "aliases": ["myr", "ringgit", "rm"] },
+        { "value": "SGD", "label": "SGD", "aliases": ["sgd", "singapore dollar"] }
+      ]
+    },
+    { "key": "description", "label": "Description", "type": "longtext", "required": true, "prompt": "Briefly describe the expense and its business purpose.", "validation": { "minLength": 5 } },
+    { "key": "project_code", "label": "Project / cost code", "type": "text", "prompt": "Is there a project or cost code to charge it to?" },
+    {
+      "key": "receipt", "label": "Receipt", "type": "file",
+      "requiredWhen": { "field": "amount", "op": "gt", "value": 50 },
+      "prompt": "Claims above 50 need a receipt. Please attach it with the paperclip button."
+    }
+  ],
+  "approvalRules": [
+    { "id": "manager_over_500", "when": { "field": "amount", "op": "gt", "value": 500 }, "reason": "Claims above 500 require manager approval", "approver": "manager" }
+  ]
+}

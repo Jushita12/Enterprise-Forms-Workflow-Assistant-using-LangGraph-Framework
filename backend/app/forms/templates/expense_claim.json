@@ -1,0 +1,41 @@
+{
+  "id": "expense_claim",
+  "name": "Business Expense Claim",
+  "description": "Claim reimbursement for business expenses such as travel, meals and supplies.",
+  "category": "Finance",
+  "workflow": "business_form",
+  "permission": "forms.expense",
+  "keywords": ["expense", "expenses", "expense claim", "reimbursement", "reimburse", "claim", "receipt"],
+  "submission": {"destination": "Finance Accounts Payable", "tool": "submit_business_form", "reference_prefix": "EX"},
+  "approval": {
+    "approver": "manager",
+    "default_required": false,
+    "rules": [
+      {"when": {"field": "amount", "gt": 500}, "reason": "Claims above 500 require manager approval"}
+    ]
+  },
+  "fields": [
+    {"id": "employee_id", "label": "Employee ID", "type": "text", "required": true, "readonly": true, "source": "profile.id"},
+    {"id": "expense_category", "label": "Expense category", "type": "dropdown", "required": true,
+     "question": "What kind of expense is it: Travel, Meals, Accommodation, Office Supplies, Training or Other?",
+     "options": ["Travel", "Meals", "Accommodation", "Office Supplies", "Training", "Other"],
+     "option_aliases": {"Travel": ["taxi", "grab", "flight", "train", "mileage", "parking"], "Meals": ["meal", "lunch", "dinner", "food"], "Accommodation": ["hotel"], "Office Supplies": ["supplies", "stationery"]}},
+    {"id": "expense_date", "label": "Expense date", "type": "date", "required": true,
+     "question": "On what date was the expense incurred?",
+     "validation": {"not_future": true, "max_age_days": 90}},
+    {"id": "amount", "label": "Amount", "type": "number", "required": true,
+     "question": "What was the amount?",
+     "validation": {"min": 0.01, "max": 20000}},
+    {"id": "currency", "label": "Currency", "type": "dropdown", "required": true, "default": "MYR",
+     "options": ["MYR", "USD", "SGD", "EUR"],
+     "question": "Which currency was it paid in?"},
+    {"id": "description", "label": "Description", "type": "long_text", "required": true,
+     "question": "Briefly describe the expense and its business purpose.",
+     "validation": {"min_length": 10}},
+    {"id": "project_code", "label": "Project code", "type": "text", "required": false,
+     "validation": {"pattern": "^[A-Z]{3}-[0-9]{3,4}$", "pattern_hint": "format ABC-123"}},
+    {"id": "receipt", "label": "Receipt", "type": "file", "required": false,
+     "required_if": {"field": "amount", "gt": 50},
+     "question": "Claims above 50 need a receipt. Please attach it with the paperclip button."}
+  ]
+}

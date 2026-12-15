@@ -1,0 +1,72 @@
+{
+  "id": "general_business_request",
+  "name": "General Business Request",
+  "description": "Raise a facilities, procurement, marketing, travel, training or other business request.",
+  "category": "Operations",
+  "version": 1,
+  "icon": "briefcase",
+  "permission": "forms.business",
+  "workflowType": "business",
+  "rules": [],
+  "submission": { "destination": "ops.business-requests", "referencePrefix": "BR" },
+  "intent": {
+    "keywords": ["business request", "business form", "general request", "procurement", "purchase", "facilities", "software purchase", "training request", "marketing request"],
+    "examples": ["I need to submit a business form", "I want to request new office chairs"]
+  },
+  "fields": [
+    { "key": "request_title", "label": "Request title", "type": "text", "required": true, "prompt": "What is a short title for your request?", "validation": { "minLength": 4, "maxLength": 120 } },
+    {
+      "key": "request_category", "label": "Request category", "type": "dropdown", "required": true,
+      "prompt": "Which category fits best: facilities, procurement, marketing, travel, training, software purchase or other?",
+      "options": [
+        { "value": "facilities", "label": "Facilities", "aliases": ["facilities", "office", "building", "desk", "chair"] },
+        { "value": "procurement", "label": "Procurement", "aliases": ["procurement", "purchase", "buy", "equipment"] },
+        { "value": "marketing", "label": "Marketing", "aliases": ["marketing", "campaign", "event"] },
+        { "value": "travel", "label": "Travel", "aliases": ["travel", "trip", "flight"] },
+        { "value": "training", "label": "Training", "aliases": ["training", "course", "certification", "conference"] },
+        { "value": "software_purchase", "label": "Software Purchase", "aliases": ["software purchase", "software", "license", "licence", "subscription"] },
+        { "value": "other", "label": "Other", "aliases": ["other"] }
+      ]
+    },
+    { "key": "description", "label": "Description", "type": "longtext", "required": true, "prompt": "Please describe what you need.", "validation": { "minLength": 10, "maxLength": 2000 } },
+    { "key": "business_justification", "label": "Business justification", "type": "longtext", "required": true, "prompt": "What is the business justification?", "validation": { "minLength": 10, "maxLength": 2000 } },
+    {
+      "key": "priority", "label": "Priority", "type": "dropdown", "required": true,
+      "prompt": "What priority is this: low, medium, high or critical?",
+      "options": [
+        { "value": "low", "label": "Low", "aliases": ["low"] },
+        { "value": "medium", "label": "Medium", "aliases": ["medium", "normal"] },
+        { "value": "high", "label": "High", "aliases": ["high", "urgent"] },
+        { "value": "critical", "label": "Critical", "aliases": ["critical", "blocker"] }
+      ]
+    },
+    {
+      "key": "priority_explanation", "label": "Priority explanation", "type": "longtext",
+      "showWhen": { "field": "priority", "op": "in", "value": ["high", "critical"] },
+      "requiredWhen": { "field": "priority", "op": "in", "value": ["high", "critical"] },
+      "prompt": "High and critical requests need an explanation. Why is this urgent?",
+      "validation": { "minLength": 10 }
+    },
+    { "key": "required_completion_date", "label": "Required completion date", "type": "date", "required": true, "prompt": "By when does this need to be completed?", "validation": { "notInPast": true } },
+    { "key": "department", "label": "Department", "type": "text", "required": true, "profileSource": "department", "prompt": "Which department is this for?" },
+    {
+      "key": "estimated_cost", "label": "Estimated cost (USD)", "type": "number",
+      "showWhen": { "field": "request_category", "op": "in", "value": ["procurement", "software_purchase", "travel", "training"] },
+      "requiredWhen": { "field": "request_category", "op": "in", "value": ["procurement", "software_purchase", "travel", "training"] },
+      "prompt": "What is the estimated cost in USD?", "validation": { "min": 0, "max": 1000000 }
+    },
+    {
+      "key": "vendor_name", "label": "Vendor", "type": "text",
+      "showWhen": { "field": "request_category", "op": "in", "value": ["procurement", "software_purchase"] },
+      "requiredWhen": { "field": "request_category", "op": "in", "value": ["procurement", "software_purchase"] },
+      "prompt": "Which vendor or supplier would this be from?"
+    },
+    { "key": "supporting_attachment", "label": "Supporting attachment", "type": "file", "prompt": "You can attach a supporting file with the paperclip button." },
+    { "key": "additional_information", "label": "Additional information", "type": "longtext", "prompt": "Anything else the reviewers should know?" }
+  ],
+  "approvalRules": [
+    { "id": "high_priority", "when": { "field": "priority", "op": "in", "value": ["high", "critical"] }, "reason": "High-priority requests require manager approval", "approver": "manager" },
+    { "id": "spend_category", "when": { "field": "request_category", "op": "in", "value": ["procurement", "software_purchase"] }, "reason": "Purchases require manager approval", "approver": "manager" },
+    { "id": "large_spend", "when": { "field": "estimated_cost", "op": "gt", "value": 5000 }, "reason": "Spend above USD 5,000 requires Finance approval", "approver": "finance" }
+  ]
+}
